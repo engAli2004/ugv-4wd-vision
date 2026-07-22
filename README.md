@@ -12,15 +12,16 @@
 | # | Video | What it demonstrates |
 |---|-------|----------------------|
 | 1 | **Parallel person following** —  https://github.com/user-attachments/assets/d4f88d22-e417-42fc-a941-3f8f90fe10eb| Full closed loop: YOLOv8 detects the person, the pixel error drives the motors — the robot paces a walking person in real time |
-| 2 | **Pan-tilt tracking + gain tuning** — https://github.com/user-attachments/assets/45b6370f-ac70-4665-b32f-0e720e8dc21b | The camera locks onto and follows the person; includes the Kp tuning process (overshoot vs smooth convergence) |
-| 3 | **Mobility demo** — *[YouTube link]* | Launches, reverses, S-curves, arc turns — slew-limited ESP32 firmware |
-| 4 | **Build & debugging chronicle** — *[YouTube link]* | CAD → 3D printing → wiring → the brownout hunt → first successful run |
+| 2 | **Pan tracking + gain tuning** — https://github.com/user-attachments/assets/45b6370f-ac70-4665-b32f-0e720e8dc21b | The camera locks onto and follows the person; includes the Kp tuning process (overshoot vs smooth convergence) |
+| 3 | **Mobility demo** — https://github.com/user-attachments/assets/a4313347-5f5c-408d-aaf9-4f49f45f5820 | Launches, reverses, S-curves, arc turns — slew-limited ESP32 firmware |
+| 4 | ***Pan-tilt tracking** — https://github.com/user-attachments/assets/eac17518-aa59-43fa-96b2-fa9cf5a2b6d8| Visual Servoing |
 
-<!--  PHOTO GRID — add 3-4 photos side by side -->
-<!--
-| ![CAD render](media/cad.png) | ![Assembled chassis](media/chassis.jpg) | ![Pan-tilt](media/pantilt.jpg) |
-|---|---|---|
--->
+
+
+<img width="4032" height="3024" alt="WhatsApp Image 2026-07-22 at 13 44 23" src="https://github.com/user-attachments/assets/48c3e351-23de-4cfa-a5ae-a87628cfdf57" />
+
+ <img width="1284" height="790" alt="image" src="https://github.com/user-attachments/assets/c0ee8acc-7a90-4b96-ade4-313e8de3a9b5" />
+
 
 ---
 
