@@ -14,7 +14,7 @@
 | 1 | **Parallel person following** —  https://github.com/user-attachments/assets/d4f88d22-e417-42fc-a941-3f8f90fe10eb| Full closed loop: YOLOv8 detects the person, the pixel error drives the motors — the robot paces a walking person in real time |
 | 2 | **Pan tracking + gain tuning** — https://github.com/user-attachments/assets/45b6370f-ac70-4665-b32f-0e720e8dc21b | The camera locks onto and follows the person; includes the Kp tuning process (overshoot vs smooth convergence) |
 | 3 | **Mobility demo** — https://github.com/user-attachments/assets/a4313347-5f5c-408d-aaf9-4f49f45f5820 | Launches, reverses, S-curves, arc turns — slew-limited ESP32 firmware |
-| 4 | ***Pan-tilt tracking** — https://github.com/user-attachments/assets/eac17518-aa59-43fa-96b2-fa9cf5a2b6d8| Visual Servoing |
+| 4 | **Pan-tilt tracking** — https://github.com/user-attachments/assets/eac17518-aa59-43fa-96b2-fa9cf5a2b6d8| Two-axis visual servoing: pan and tilt servos keep the person centred |
 
 
 
@@ -101,7 +101,7 @@ drives the proportional law $v = K_p \cdot e_x$, hardened with three elements di
 - **Minimum-PWM floor (110/255)** — below ≈43% duty the motors hum but don't turn: static friction + driver losses define a dead zone, so nonzero commands are clipped up to the floor
 - **Slew-rate limiting (ESP32)** — bounds current steps into the drivers and battery
 
-*Why P-only works here:* the robot's velocity integrates into position — the plant is an integrator — so P-control alone converges with no steady-state error, and adding I would only cause overshoot at the vision loop's ~10–15 FPS sample rate.
+*Why P-only works here:* the robot's velocity integrates into position — the plant is an integrator — so P-control alone settles with no steady-state error for a standing person. For a person walking at constant speed $v_p$ the loop settles to a constant lag, $e_{ss} = v_p / K_p$ (in normalised image units), which the ±0.05 deadband partly absorbs. Integral action would remove that lag but adds overshoot risk at the vision loop's ~10–15 FPS rate.
 
 ### 2. Pan-axis tracking
 
@@ -133,12 +133,30 @@ Real systems fail. The engineering is in how failures are isolated.
 | **Vision runs perfectly, robot never moves** | Layer-by-layer isolation: manual serial test reproduced the failure independent of vision | Serial port held by another program + pyserial DTR/RTS auto-resetting the MCU → **port discipline + DTR/RTS disabled before open** |
 | **Small commands stall instead of creep** | Stepped PWM test located the friction threshold | Static friction + driver losses → **minimum-PWM floor in the controller** |
 
-**Supporting analysis** (full derivations in [`analysis/calculations.md`](analysis/calculations.md)):
+**Supporting analysis:**
 
 - Top speed: $v = \frac{190}{60} \cdot \pi \cdot 0.130 = 1.29$ m/s theoretical → ~0.99 m/s behind the L298N drop
-- L298N (Darlington bridge) drops ≈2.5 V → motors see ~9.2 V of a 11.7 V battery; the BTS7960 upgrade recovers ≈ +30% torque headroom
+- L298N (Darlington bridge) drops ≈2.5 V → motors see ~9.2 V of a 11.7 V battery; a MOSFET driver such as the BTS7960 (drop well under 1 V) would give roughly +25% voltage, and so about +25% stall torque
 - PWM floor: 110/255 duty ≈ 4.0 V mean at the motor — the measured static-friction threshold
 
+
+## Measured results
+| Quantity | Value |
+|---|---|
+| Final visual-servo gain $K_p$ (following) | _TODO_ |
+| Final pan gain $K_p$ | _TODO_ |
+| Wheel-speed PID gains $K_p, K_i, K_d$ | _TODO_ |
+| Watchdog timeout | _TODO_ |
+| Measured vision loop rate (FPS, laptop model) | _TODO_ |
+| Measured top speed | _TODO_ |
+
+<!-- TODO: fill from the firmware, scripts and the CSV telemetry -->
+
+## Repository contents
+This repository currently holds the design write-up and demo videos. The ESP32 firmware, the YOLOv8 tracking script and the CAD/STL files are being added under `firmware/`, `vision/` and `cad/`.
+
+## License
+MIT. See [LICENSE](LICENSE).
 
 ## Author
 
