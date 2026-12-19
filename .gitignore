@@ -1,4 +1,6 @@
-__pycache__/
-*.pyc
 *.pt
+*.pyc
 *:Zone.Identifier
+__pycache__/
+run_log.csv
+yolov8n.pt

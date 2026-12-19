@@ -1,7 +1,7 @@
 
 # 4WD Vision-Guided UGV 
 
-**A four-wheel-drive unmanned ground vehicle designed, built, debugged, and programmed end-to-end by one engineer** — from SolidWorks CAD and 3D-printed PLA mechanics, through ESP32 real-time firmware with encoder-based PID speed control, to a working closed-loop visual servoing pipeline: **YOLOv8 person detection → pixel error → proportional control → differential drive and pan-tilt tracking.**
+**A four-wheel-drive unmanned ground vehicle designed, built, debugged, and programmed end-to-end by one engineer** — from SolidWorks CAD and 3D-printed PLA mechanics, through ESP32 real-time firmware (watchdog, slew-rate limiting, an encoder PID speed loop), to a working closed-loop visual servoing pipeline: **YOLOv8 person detection → pixel error → proportional control → differential drive and pan-tilt tracking.**
 
 
 
@@ -30,7 +30,7 @@
 | Domain | Evidence |
 |---|---|
 | **Mechanical design** | Custom chassis in SolidWorks, FDM 3D-printed in PLA, 4WD skid-steer with 130 mm wheels and a 2-axis pan-tilt camera mount |
-| **Control engineering** | Visual-servoing P-controller with deadband and friction-floor compensation; incremental servo tracking law; encoder-based **PID wheel-speed regulation**; all gains tuned on hardware with documented methodology |
+| **Control engineering** | Visual-servoing P-controller with deadband and friction-floor compensation; incremental servo tracking law; encoder-based **PID wheel-speed loop** (reference implementation; encoder counts and gains to be tuned on the final build); vision gains tuned on hardware with documented methodology |
 | **Embedded / real-time software** | ESP32 firmware: serial command protocol, safety watchdog, slew-rate limiting, 1 kHz PWM, interrupt-based encoder counting |
 | **Computer vision & AI** | YOLOv8n + OpenCV pipeline; person-class detection, largest-box target selection, normalized error extraction feeding actuation |
 | **Power electronics & debugging** | Root-cause analysis of brownout failures; bulk capacitance sizing, supply isolation, star grounding; driver voltage-drop analysis (L298N) and upgrade plan |
@@ -113,7 +113,7 @@ Speed regulation *does* need integral action — load torque (floor friction, ba
 
 $$u = K_p e + K_i \int e\,dt + K_d \frac{de}{dt}, \qquad e = \omega_{target} - \omega_{measured}$$
 
-Implementation: interrupt-based pulse counting, 100 ms sampling, integrator anti-windup clamp, output clamping, CSV telemetry for step-response evidence.
+Implementation ([`firmware/encoder_pid`](firmware/encoder_pid/encoder_pid.ino)): interrupt-based pulse counting, 100 ms sampling, integrator anti-windup clamp, output clamping, CSV telemetry for step-response evidence. This loop is a reference implementation: the pulses-per-revolution value and the gains still have to be tuned and validated on the final build.
 
 ### 4. Safety
 
@@ -133,15 +133,30 @@ Real systems fail. The engineering is in how failures are isolated.
 | **Vision runs perfectly, robot never moves** | Layer-by-layer isolation: manual serial test reproduced the failure independent of vision | Serial port held by another program + pyserial DTR/RTS auto-resetting the MCU → **port discipline + DTR/RTS disabled before open** |
 | **Small commands stall instead of creep** | Stepped PWM test located the friction threshold | Static friction + driver losses → **minimum-PWM floor in the controller** |
 
-**Supporting analysis:**
+**Supporting analysis** (details in [`analysis/calculations.md`](analysis/calculations.md) and [`analysis/control_design.md`](analysis/control_design.md)):
 
 - Top speed: $v = \frac{190}{60} \cdot \pi \cdot 0.130 = 1.29$ m/s theoretical → ~0.99 m/s behind the L298N drop
 - L298N (Darlington bridge) drops ≈2.5 V → motors see ~9.2 V of a 11.7 V battery; a MOSFET driver such as the BTS7960 (drop well under 1 V) would give roughly +25% voltage, and so about +25% stall torque
 - PWM floor: 110/255 duty ≈ 4.0 V mean at the motor — the measured static-friction threshold
 
 
-## Repository contents
-This repository currently holds the design write-up and demo videos. The ESP32 firmware, the YOLOv8 tracking script and the CAD/STL files are being added under `firmware/`, `vision/` and `cad/`.
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`firmware/serial_follower`](firmware/serial_follower/serial_follower.ino) | ESP32: serial speed commands, watchdog, slew-rate limiting (used with the person follower) |
+| [`firmware/pan_tilt`](firmware/pan_tilt/pan_tilt.ino) | ESP32: pan and tilt servo commands |
+| [`firmware/demo_drive`](firmware/demo_drive/demo_drive.ino) | ESP32: choreographed mobility demo (launch, reverse, S-curves, arcs) |
+| [`firmware/driver_bench_test`](firmware/driver_bench_test/driver_bench_test.ino) | ESP32: wiring test of both drivers, one side at a time |
+| [`firmware/encoder_pid`](firmware/encoder_pid/encoder_pid.ino) | ESP32: encoder PID wheel-speed loop (reference implementation) |
+| [`vision/parallel_follower.py`](vision/parallel_follower.py) | YOLOv8n person detection → P-control → speed commands; logs every run to CSV |
+| [`vision/pan_tilt_tracker.py`](vision/pan_tilt_tracker.py) | YOLOv8n person detection → incremental pan/tilt servo tracking |
+| [`analysis/`](analysis/) | Drivetrain, power and brownout calculations; control design notes; plot script for logged runs |
+| [`hardware/`](hardware/) | Wiring guide, system architecture and power-tree diagrams |
+| [`cad/`](cad/) | SolidWorks parts and assemblies (`UGV_FullDesign` and the slimmer `UGV_FullDesignSlim`) and STL files of the printed parts |
+
+**Run the follower:** flash `firmware/serial_follower`, close the Arduino Serial Monitor, set `PORT` in `vision/parallel_follower.py`, then `pip install ultralytics opencv-python pyserial` and `python vision/parallel_follower.py`.
+
 
 ## License
 MIT. See [LICENSE](LICENSE).
