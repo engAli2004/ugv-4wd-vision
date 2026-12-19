@@ -148,6 +148,6 @@ MIT. See [LICENSE](LICENSE).
 
 ## Author
 
-**Ali Naserddine** — Mechatronics engineering student, USJ-ESIB · [GitHub @engAli2004](https://github.com/engAli2004)
+**Ali Nasser Aldine** — Mechatronics engineering student, USJ-ESIB · [GitHub @engAli2004](https://github.com/engAli2004)
 
 *Personal project, 2026. Every part of this robot — mechanics, electronics, firmware, and vision — was designed, built, and debugged by me.*
