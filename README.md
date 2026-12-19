@@ -140,18 +140,6 @@ Real systems fail. The engineering is in how failures are isolated.
 - PWM floor: 110/255 duty ≈ 4.0 V mean at the motor — the measured static-friction threshold
 
 
-## Measured results
-| Quantity | Value |
-|---|---|
-| Final visual-servo gain $K_p$ (following) | _TODO_ |
-| Final pan gain $K_p$ | _TODO_ |
-| Wheel-speed PID gains $K_p, K_i, K_d$ | _TODO_ |
-| Watchdog timeout | _TODO_ |
-| Measured vision loop rate (FPS, laptop model) | _TODO_ |
-| Measured top speed | _TODO_ |
-
-<!-- TODO: fill from the firmware, scripts and the CSV telemetry -->
-
 ## Repository contents
 This repository currently holds the design write-up and demo videos. The ESP32 firmware, the YOLOv8 tracking script and the CAD/STL files are being added under `firmware/`, `vision/` and `cad/`.
 
